@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro — Campeonato de Dominó</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #080808;
+      color: #ede0c4;
+      font-family: 'Georgia', serif;
+    }
+
+    #header {
+      background: linear-gradient(180deg,#1a0e00,#0d0700);
+      border-bottom: 2px solid #c9a227;
+      text-align: center;
+      padding: 22px 16px 18px;
+    }
+    #header .domino { font-size: 38px; }
+    #header h1 {
+      font-size: 20px;
+      font-weight: bold;
+      color: #e8c840;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    #header p {
+      font-size: 11px;
+      color: #6a4c1e;
+      letter-spacing: 2px;
+      margin-top: 4px;
+    }
+
+    #main { max-width: 500px; margin: 0 auto; padding: 24px 16px 60px; }
+
+    /* PIX card */
+    .pix-card {
+      background: linear-gradient(135deg,#1a1000,#120c00);
+      border: 1px solid #c9a227;
+      border-radius: 14px;
+      padding: 22px 18px;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .pix-card .pix-title {
+      font-size: 13px;
+      color: #e8c840;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    .pix-card .pix-sub {
+      font-size: 12px;
+      color: #6a4c1e;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+    .pix-card .pix-valor {
+      font-size: 28px;
+      font-weight: bold;
+      color: #e8c840;
+      margin-bottom: 18px;
+    }
+    .qr-wrap {
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+    .qr-wrap img { width: 180px; height: 180px; display: block; }
+    .pix-code-label {
+      font-size: 10px;
+      color: #5a3e1a;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .pix-code-box {
+      background: #080808;
+      border: 1px solid #2a1800;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 10px;
+      color: #9a7a4a;
+      word-break: break-all;
+      text-align: left;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .btn-copy {
+      background: linear-gradient(135deg,#e8c840,#c9900a);
+      color: #080808;
+      border: none;
+      border-radius: 7px;
+      padding: 10px 24px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-weight: bold;
+      font-size: 13px;
+      width: 100%;
+    }
+    .btn-copy:active { opacity: 0.85; }
+    .copy-ok {
+      font-size: 12px;
+      color: #4caf50;
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* Form */
+    .form-card {
+      background: #110c00;
+      border: 1px solid #261600;
+      border-radius: 14px;
+      padding: 22px 18px;
+      margin-bottom: 20px;
+    }
+    .form-title {
+      font-size: 13px;
+      color: #e8c840;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      font-weight: bold;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 10px;
+      color: #6a4c1e;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      background: #080808;
+      border: 1px solid #2a1800;
+      border-radius: 7px;
+      color: #ede0c4;
+      padding: 12px 12px;
+      font-family: Georgia, serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .field input:focus { border-color: #e8c840; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .aviso {
+      background: #1a1000;
+      border: 1px solid #3a2200;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #9a7a4a;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+    .aviso strong { color: #e8c840; }
+
+    .btn-cadastrar {
+      background: linear-gradient(135deg,#e8c840,#c9900a);
+      color: #080808;
+      border: none;
+      border-radius: 9px;
+      padding: 14px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-weight: bold;
+      font-size: 15px;
+      width: 100%;
+      transition: opacity .15s;
+    }
+    .btn-cadastrar:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Status */
+    #status-msg {
+      text-align: center;
+      font-size: 13px;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      display: none;
+    }
+    #status-msg.sucesso {
+      background: #0c2e0c;
+      border: 1px solid #1a4a1a;
+      color: #4caf50;
+      display: block;
+    }
+    #status-msg.erro {
+      background: #2e0c0c;
+      border: 1px solid #4a1a1a;
+      color: #c0392b;
+      display: block;
+    }
+
+    /* Lista duplas inscritas */
+    .inscritas-card {
+      background: #110c00;
+      border: 1px solid #1e1200;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .inscritas-title {
+      font-size: 13px;
+      color: #e8c840;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      font-weight: bold;
+    }
+    .dupla-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #080808;
+      border: 1px solid #1e1200;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .dupla-num {
+      color: #e8c840;
+      font-weight: bold;
+      font-size: 14px;
+      min-width: 28px;
+    }
+    .dupla-info { flex: 1; }
+    .dupla-nome { font-weight: bold; font-size: 14px; color: #ede0c4; }
+    .dupla-jogadores { font-size: 11px; color: #6a4c1e; margin-top: 2px; }
+    .dupla-pago {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+    .dupla-pago.sim { background: #0c2e0c; color: #4caf50; border: 1px solid #1a4a1a; }
+    .dupla-pago.nao { background: #2e1a00; color: #e8a020; border: 1px solid #5a3000; }
+
+    .empty { text-align: center; color: #2a1800; padding: 24px 0; font-size: 13px; }
+
+    #loading { text-align: center; color: #5a3e1a; font-size: 13px; padding: 20px 0; }
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <div class="domino">🁣</div>
+  <h1>Campeonato de Dominó</h1>
+  <p>INSCRIÇÃO DE DUPLAS</p>
+</div>
+
+<div id="main">
+
+  <!-- PIX -->
+  <div class="pix-card">
+    <div class="pix-title">💰 Taxa de Inscrição</div>
+    <div class="pix-sub">Realize o pagamento via PIX antes de se cadastrar.<br/>Guarde o comprovante!</div>
+    <div class="pix-valor">R$ 4,00</div>
+    <div class="qr-wrap">
+      <!-- QR Code embutido como imagem base64 gerada do código PIX -->
+      <canvas id="qr-canvas" width="180" height="180"></canvas>
+    </div>
+    <div class="pix-code-label">Código PIX (copia e cola)</div>
+    <div class="pix-code-box" id="pix-code-text">00020126330014br.gov.bcb.pix01111629179841752040000530398654044.005802BR5922Tiago De Souza Tavares6009Sao Paulo62290525REC6A1DF8F7531495873677316304B7E8</div>
+    <button class="btn-copy" onclick="copiarPix()">📋 Copiar Código PIX</button>
+    <div class="copy-ok" id="copy-ok">✅ Código copiado!</div>
+  </div>
+
+  <!-- Formulário -->
+  <div class="form-card">
+    <div class="form-title">📝 Cadastrar Dupla</div>
+
+    <div class="field">
+      <label>Nome da Equipe</label>
+      <input id="fNome" type="text" placeholder='Ex: "Os Invencíveis"' maxlength="40" />
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label>Jogador 1</label>
+        <input id="fJ1" type="text" placeholder="Nome completo" maxlength="30" />
+      </div>
+      <div class="field">
+        <label>Jogador 2</label>
+        <input id="fJ2" type="text" placeholder="Nome completo" maxlength="30" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Nome de quem vai pagar o PIX</label>
+      <input id="fPagador" type="text" placeholder="Nome que vai aparecer no pagamento" maxlength="40" />
+    </div>
+
+    <div class="aviso">
+      ⚠️ Após se cadastrar, <strong>envie o comprovante</strong> do pagamento para o organizador no WhatsApp. Sua inscrição só será confirmada após a validação do pagamento.
+    </div>
+
+    <button class="btn-cadastrar" id="btn-cadastrar" onclick="cadastrar()">✅ Enviar Cadastro</button>
+    <div id="status-msg"></div>
+  </div>
+
+  <!-- Lista inscritos -->
+  <div class="inscritas-card">
+    <div class="inscritas-title">👥 Duplas Inscritas (<span id="total-duplas">0</span>)</div>
+    <div id="loading">Carregando...</div>
+    <div id="lista-duplas"></div>
+  </div>
+
+</div>
+
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC-nwzWPREEnVPNbIz7S1RFarUZWlEMCis",
+    authDomain: "campeo-aafc3.firebaseapp.com",
+    projectId: "campeo-aafc3",
+    storageBucket: "campeo-aafc3.firebasestorage.app",
+    messagingSenderId: "755848170323",
+    appId: "1:755848170323:web:77e67392a04db1c8c4efa6",
+    databaseURL: "https://campeo-aafc3-default-rtdb.firebaseio.com"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getDatabase(app);
+  const duplasRef = ref(db, "duplas");
+
+  // Escuta duplas em tempo real
+  onValue(duplasRef, (snap) => {
+    const data = snap.val();
+    const lista = data ? Object.entries(data) : [];
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("total-duplas").textContent = lista.length;
+
+    const el = document.getElementById("lista-duplas");
+    if (lista.length === 0) {
+      el.innerHTML = `<div class="empty">Nenhuma dupla cadastrada ainda</div>`;
+      return;
+    }
+
+    el.innerHTML = lista.map(([, d], i) => `
+      <div class="dupla-item">
+        <div class="dupla-num">${i+1}.</div>
+        <div class="dupla-info">
+          <div class="dupla-nome">${esc(d.nome)}</div>
+          <div class="dupla-jogadores">${esc(d.j1)} · ${esc(d.j2)}</div>
+        </div>
+        <div class="dupla-pago ${d.pago ? 'sim' : 'nao'}">${d.pago ? "✅ Pago" : "⏳ Pendente"}</div>
+      </div>`).join("");
+  });
+
+  // Cadastrar
+  window.cadastrar = async function() {
+    const nome    = document.getElementById("fNome").value.trim();
+    const j1      = document.getElementById("fJ1").value.trim();
+    const j2      = document.getElementById("fJ2").value.trim();
+    const pagador = document.getElementById("fPagador").value.trim();
+
+    if (!nome || !j1 || !j2 || !pagador) {
+      mostrarStatus("⚠️ Preencha todos os campos!", "erro");
+      return;
+    }
+
+    const btn = document.getElementById("btn-cadastrar");
+    btn.disabled = true;
+    btn.textContent = "Enviando...";
+
+    try {
+      await push(duplasRef, {
+        nome,
+        j1,
+        j2,
+        pagador,
+        pago: false,
+        criadoEm: new Date().toISOString()
+      });
+      mostrarStatus("🎉 Cadastro realizado! Agora envie o comprovante para o organizador.", "sucesso");
+      document.getElementById("fNome").value = "";
+      document.getElementById("fJ1").value = "";
+      document.getElementById("fJ2").value = "";
+      document.getElementById("fPagador").value = "";
+    } catch (e) {
+      mostrarStatus("❌ Erro ao cadastrar. Tente novamente.", "erro");
+    }
+
+    btn.disabled = false;
+    btn.textContent = "✅ Enviar Cadastro";
+  };
+
+  function mostrarStatus(msg, tipo) {
+    const el = document.getElementById("status-msg");
+    el.textContent = msg;
+    el.className = tipo;
+  }
+
+  function esc(str) {
+    return String(str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+</script>
+
+<!-- QR Code gerado via canvas (biblioteca qrcode) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // Gera QR Code do código PIX no canvas
+  const pixCode = "00020126330014br.gov.bcb.pix01111629179841752040000530398654044.005802BR5922Tiago De Souza Tavares6009Sao Paulo62290525REC6A1DF8F7531495873677316304B7E8";
+
+  new QRCode(document.createElement("div"), {
+    text: pixCode,
+    width: 180,
+    height: 180,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.M,
+    onRenderingEnd(_, dataUrl) {
+      const img = new Image();
+      img.src = dataUrl;
+      img.onload = () => {
+        const ctx = document.getElementById("qr-canvas").getContext("2d");
+        ctx.drawImage(img, 0, 0);
+      };
+    }
+  });
+
+  // Copiar PIX
+  window.copiarPix = function() {
+    navigator.clipboard.writeText(pixCode).then(() => {
+      const el = document.getElementById("copy-ok");
+      el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 3000);
+    });
+  };
+</script>
+
+</body>
+</html>
